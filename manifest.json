@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "No scroll",
+  "version": "1.0",
+
+  "description": "replaces infinite scroll with a \"show more button\" on popular social media websites",
+
+  "icons": {
+    "48": "icons/border-48.png"
+  },
+
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "noscroll@example.com",
+      "data_collection_permissions": {
+        "required": ["none"]
+      }
+    }
+  },
+
+  "content_scripts": [
+    {
+      "matches": ["*://*.instagram.com/*"],
+      "js": ["script.js"]
+    }
+  ]
+}
