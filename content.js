@@ -1,8 +1,4 @@
-// tag com
 // document.querySelector("div:has(> article)")
-// posts are fetched using graphql: https://www.instagram.com/graphql/query
-// deve esconder esse elemento: document.querySelector('[data-visualcompletion="loading-state"]').parentElement
-
 function isMainFeed() {
     return location.hostname === "www.instagram.com" &&
         location.pathname === "/" &&
@@ -15,6 +11,22 @@ function checkForFeed() {
     console.log("Reached the main feed");
     return true;
 }
+
+function hideLoadingStateParent() {
+    const loadingState = document.querySelector('[data-visualcompletion="loading-state"]');
+    const parent = loadingState?.parentElement;
+
+    if (parent) {
+        parent.style.setProperty("display", "none", "important");
+    }
+}
+
+const loadingStateObserver = new MutationObserver(hideLoadingStateParent);
+loadingStateObserver.observe(document.documentElement, {
+    childList: true,
+    subtree: true
+});
+hideLoadingStateParent();
 
 const observer = new MutationObserver(() => {
     if (checkForFeed()) {
