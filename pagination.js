@@ -1,13 +1,25 @@
 let maxPosts = 6
+const deferredArticles = []
 
 const paginationObserver = new MutationObserver(() => {
     const feedContainer = document.querySelector("div:has(> article)");
     if (!feedContainer) return;
 
-    const feed = document.querySelectorAll('article[id^="feed-post--"]');
-    const lastPostId = Number(feed[feed.length - 1].replace('feed-post--', ''))
+    feedContainer.style.setProperty("padding-bottom", "0px", "important");
 
-    if (lastPostId > currentPage) {
+    const feed = document.querySelectorAll('article[id^="feed-post--"]');
+
+    feed.forEach((article) => {
+        if (article) {
+            const postNumber = Number(article.id.replace("feed-post--", ""));
+            if (postNumber > maxPosts) {
+                deferredArticles.push(article);
+                article.remove();
+            }
+        }
+    });
+
+    if (feed.length === maxPosts) {
         appendButton(feedContainer);
     }
 });
