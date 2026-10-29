@@ -15,7 +15,7 @@
   "content_scripts": [
     {
       "matches": ["https://www.instagram.com/*"],
-      "js": ["content.js"]
+      "js": ["feed.js", "loading.js", "pagination.js"]
     }
   ]
 }

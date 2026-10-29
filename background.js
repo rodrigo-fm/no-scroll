@@ -1,3 +1,5 @@
+let blockRequest = false
+
 browser.webRequest.onBeforeSendHeaders.addListener(
     (details) => {
         const isTimelineRequest = details.requestHeaders?.some(
@@ -6,10 +8,14 @@ browser.webRequest.onBeforeSendHeaders.addListener(
                 header.value === "xdt_api__v1__feed__timeline__connection"
         );
 
-        return isTimelineRequest ? { cancel: true } : {};
+        return (isTimelineRequest && blockRequest) ? { cancel: true } : {};
     },
     {
         urls: ["https://www.instagram.com/graphql/query*"]
     },
     ["blocking", "requestHeaders"]
 );
+
+browser.runtime.onMessage.addListener((message) => {
+    blockRequest = message.blockRequest
+})
