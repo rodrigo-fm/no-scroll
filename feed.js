@@ -5,7 +5,11 @@ function isMainFeed() {
 }
 
 const feedObserver = new MutationObserver(() => {
-    if (isMainFeed()) feedObserver.disconnect();
+    if (isMainFeed()) {
+        const feed = document.querySelector("div:has(> article)")
+        feed.style.setProperty("padding", "0", "important");
+        syncArticleIds();
+    }
 });
 
 feedObserver.observe(document.documentElement, {

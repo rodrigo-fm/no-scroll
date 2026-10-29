@@ -1,28 +1,12 @@
-const root = document.querySelector("div:has(> article)");
-const idPattern = /^feed-post--(\d+)$/;
-
 function syncArticleIds() {
-    const articles = [...root.querySelectorAll(":scope > article")];
-    const anchorIndex = articles.findIndex(article =>
-        idPattern.test(article.id)
-    );
-
-    if (anchorIndex === -1) {
-        articles.forEach((article, index) => {
-            article.id = `feed-post--${index + 1}`;
-        });
-        return;
-    }
-
-    const anchorNumber = Number(articles[anchorIndex].id.match(idPattern)[1]);
+    const articles = [...document.querySelectorAll("article")];
 
     articles.forEach((article, index) => {
-        const number = anchorNumber + index - anchorIndex;
-        article.id = `feed-post--${number}`;
+        const id = `feed-post--${index + 1}`;
+        article.id = id;
+
+        if (Number(id.replace("feed-post--", "")) >= 9) {
+            article.style.display = "none";
+        }
     });
 }
-
-syncArticleIds();
-
-const articleObserver = new MutationObserver(syncArticleIds);
-articleObserver.observe(root, { childList: true, subtree: true });
