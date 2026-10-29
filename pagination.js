@@ -1,25 +1,16 @@
 let maxPosts = 6
-const deferredArticles = []
 
 const paginationObserver = new MutationObserver(() => {
     const feedContainer = document.querySelector("div:has(> article)");
     if (!feedContainer) return;
 
-    feedContainer.style.setProperty("padding-bottom", "0px", "important");
-
     const feed = document.querySelectorAll('article[id^="feed-post--"]');
+    const lastId = feed[feed.length - 1].id.replace("feed-post--", "")
 
-    feed.forEach((article) => {
-        if (article) {
-            const postNumber = Number(article.id.replace("feed-post--", ""));
-            if (postNumber > maxPosts) {
-                deferredArticles.push(article);
-                article.remove();
-            }
-        }
-    });
+    feedContainer.style.setProperty("padding-bottom", "0px", "important");
+    browser.runtime.sendMessage({ blockRequest: lastId >= maxPosts })
 
-    if (feed.length === maxPosts) {
+    if (lastId >= maxPosts) {
         appendButton(feedContainer);
     }
 });
@@ -36,10 +27,10 @@ function appendButton(feedContainer) {
         button = document.createElement("button");
         button.id = "no-scroll-read-more";
         button.type = "button";
-        button.textContent = "Read more news";
+        button.textContent = "Load more posts";
         button.addEventListener("click", () => {
             maxPosts += 6;
-            button.style.display = 'none'
+            browser.runtime.sendMessage({ blockRequest: false })
             console.log(`maxPosts: ${maxPosts}`)
         });
     }
