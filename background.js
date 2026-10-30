@@ -16,6 +16,8 @@ browser.webRequest.onBeforeSendHeaders.addListener(
     ["blocking", "requestHeaders"]
 );
 
-browser.runtime.onMessage.addListener((message) => {
-    blockRequest = message.blockRequest
+browser.runtime.onMessage.addListener((message, _) => {
+    if (message.type === "BLOCK_REQUESTS") {
+        blockRequest = message.data?.blockRequest
+    }
 })
