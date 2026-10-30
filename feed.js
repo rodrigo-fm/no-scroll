@@ -1,18 +1,21 @@
-function isMainFeed() {
+import {addIndexes, feedObserver} from "./feedObserver";
+
+function isMainPage() {
     return location.hostname === "www.instagram.com" &&
         location.pathname === "/" &&
         document.querySelectorAll("article").length > 0;
 }
 
-const feedObserver = new MutationObserver(() => {
-    if (isMainFeed()) {
+const mainPageObserver = new MutationObserver(() => {
+    if (isMainPage()) {
+        mainPageObserver.disconnect()
+        addIndexes()
         const feed = document.querySelector("div:has(> article)")
-        feed.style.setProperty("padding", "0", "important");
-        syncArticleIds();
+        feedObserver.observe(feed, { childList: true })
     }
 });
 
-feedObserver.observe(document.documentElement, {
+mainPageObserver.observe(document.documentElement, {
     childList: true,
     subtree: true
 });

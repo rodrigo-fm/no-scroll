@@ -9,13 +9,10 @@
   "host_permissions": [
     "https://www.instagram.com/*"
   ],
-  "background": {
-    "scripts": ["background.js"]
-  },
   "content_scripts": [
     {
       "matches": ["https://www.instagram.com/*"],
-      "js": ["articlePages.js", "feed.js"]
+      "js": ["feed.js", "feedObserver.js"]
     }
   ]
 }
