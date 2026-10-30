@@ -1,3 +1,5 @@
+console.log(`script reset`)
+
 let blockRequest = false
 
 browser.webRequest.onBeforeSendHeaders.addListener(
@@ -8,6 +10,11 @@ browser.webRequest.onBeforeSendHeaders.addListener(
                 header.value === "xdt_api__v1__feed__timeline__connection"
         );
 
+        if (isTimelineRequest && blockRequest) {
+            console.log(`blocking request`)
+            console.log(details)
+        }
+
         return (isTimelineRequest && blockRequest) ? { cancel: true } : {};
     },
     {
@@ -17,6 +24,7 @@ browser.webRequest.onBeforeSendHeaders.addListener(
 );
 
 browser.runtime.onMessage.addListener((message, _) => {
+    console.log(`blockRequest: ${blockRequest }`)
     if (message.type === "BLOCK_REQUESTS") {
         blockRequest = message.data?.blockRequest
     }
