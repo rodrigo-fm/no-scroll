@@ -1,8 +1,11 @@
 const paginationObserver = new MutationObserver(() => {
-    const feed = document.querySelector("div:has(> article)").querySelectorAll("article")
+    const feedContainer = document.querySelector("div:has(> article)");
+    if (!feedContainer) return;
+
+    const feed = feedContainer.querySelectorAll("article");
 
     if (feed.length > 6) {
-        // appendButton(feed)
+        appendButton(feedContainer);
         browser.runtime.sendMessage({ blockRequest: true })
     }
 });
@@ -12,15 +15,17 @@ paginationObserver.observe(document.documentElement, {
     subtree: true
 });
 
-// TODO: appendButton is crashing stuff, gotta learn how to debug browser extension
-function appendButton(feed){
-    console.log("append button called")
-    const button = document.createElement("a");
-    const buttonText = document.createElement("span");
+function appendButton(feedContainer) {
+    let button = document.getElementById("no-scroll-read-more");
 
-    button.href = "#";
-    buttonText.innerText = "Read more news";
+    if (!button) {
+        button = document.createElement("button");
+        button.id = "no-scroll-read-more";
+        button.type = "button";
+        button.textContent = "Read more news";
+    }
 
-    button.appendChild(buttonText);
-    feed.appendChild(button);
+    if (feedContainer.nextElementSibling !== button) {
+        feedContainer.insertAdjacentElement("afterend", button);
+    }
 }
