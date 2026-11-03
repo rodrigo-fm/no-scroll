@@ -1,21 +1,14 @@
 {
   "manifest_version": 3,
-  "name": "Instagram Feed Request Blocker",
-  "version": "1.0",
-  "permissions": [
-    "webRequest",
-    "webRequestBlocking"
-  ],
-  "host_permissions": [
-    "https://www.instagram.com/*"
-  ],
-  "background": {
-    "scripts": ["background.js"]
-  },
+  "name": "Instagram Feed Pagination",
+  "version": "0.1.0",
+  "description": "Reveal Instagram posts in batches of ten.",
   "content_scripts": [
     {
       "matches": ["https://www.instagram.com/*"],
-      "js": ["feed.js"]
+      "js": ["content.js"],
+      "css": ["content.css"],
+      "run_at": "document_idle"
     }
   ]
 }
