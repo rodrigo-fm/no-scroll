@@ -2,12 +2,26 @@ let index = 1
 let maxPosts = 8
 let buttonAppended = false
 
+const urlRegex = /^\/(?:p|reels)\/[A-Za-z0-9_-]+\/?$/;
+const postsMap = new Map()
+
 function sendBlockMessage(value) {
-    browser.runtime.sendMessage({
-        type: "BLOCK_REQUESTS",
-        data: { blockRequest: value }
-    }).then(response => console.log(response)).catch(console.error)
-    appendButton()
+    // browser.runtime.sendMessage({
+    //     type: "BLOCK_REQUESTS",
+    //     data: {blockRequest: value}
+    // }).then(response => console.log(response)).catch(console.error)
+    // appendButton()
+}
+
+function addToMap(node) {
+    let key = ""
+    Array.from(node.getElementsByTagName('a')).forEach((link) => {
+        const url = link.href.replace("https://www.instagram.com", "")
+        if (urlRegex.test(url)) key = url
+    })
+    if (node.previousSibling === null && key !== "") {
+        postsMap.set(key, true)
+    }
 }
 
 ////////////////////////////////
@@ -16,27 +30,31 @@ function sendBlockMessage(value) {
 const feedObserver = new MutationObserver((mutations) => {
     for (const mutation of mutations) {
         mutation.addedNodes.forEach((node) => {
-            if (mutation.previousSibling?.nodeName === "ARTICLE" && node.nodeName === "ARTICLE") {
-                node.id = `feed-post--${index}`
-                if (index > maxPosts) {
-                    node.style.display = 'none'
-                }
-                index++
-            }
+            // if (mutation.previousSibling?.nodeName === "ARTICLE" && node.nodeName === "ARTICLE") {
+            //     node.id = `feed-post--${index}`
+            //     if (index > maxPosts) {
+            //         node.style.display = 'none'
+            //     }
+            //     index++
+            // }
         })
         mutation.removedNodes.forEach((node) => {
-            if (mutation.previousSibling?.nodeName === "ARTICLE" && node.nodeName === "ARTICLE") index--
+            addToMap(node)
+            // if (mutation.previousSibling?.nodeName === "ARTICLE" && node.nodeName === "ARTICLE") index--
         })
     }
-    if (index > maxPosts) {
-        sendBlockMessage(index > maxPosts)
-    }
+    console.log(postsMap)
+    // if (index > maxPosts) {
+    //     sendBlockMessage(index > maxPosts)
+    // }
 })
 
 function addIndexes() {
     document.querySelectorAll("article").forEach((article) => {
-        article.id = `feed-post--${index}`
-        index++
+        if (article.id === "") {
+            article.id = `feed-post--${index}`
+            index++
+        }
     })
 }
 
@@ -73,23 +91,21 @@ function appendButton() {
 ////////////////////////////////
 // Main page observer logic
 ////////////////////////////////
-const mainPageObserver = new MutationObserver(() => {
+setInterval(() => {
     if (isMainPage()) {
-        mainPageObserver.disconnect()
-        addIndexes()
-        const feed = document.querySelector("div:has(> article)")
-        feed.style.setProperty("padding", "0", "important")
-        feedObserver.observe(feed, { childList: true })
-    }
-});
+        // addIndexes()
 
-mainPageObserver.observe(document.documentElement, {
-    childList: true,
-    subtree: true
-});
+        const feed = document.querySelector("div:has(> article)")
+        // feed.style.setProperty("padding", "0", "important")
+
+        feedObserver.observe(feed, {childList: true})
+    } else {
+        feedObserver.disconnect()
+        maxPosts = 8
+        postsMap.clear()
+    }
+}, 1000);
 
 function isMainPage() {
-    return location.hostname === "www.instagram.com" &&
-        location.pathname === "/" &&
-        document.querySelectorAll("article").length > 0;
+    return location.hostname === "www.instagram.com" && location.pathname === "/"
 }
