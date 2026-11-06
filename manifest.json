@@ -9,6 +9,11 @@
       "js": ["build/content.js"],
       "css": ["content.css"],
       "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://www.reddit.com/*"],
+      "js": ["build/reddit.js"],
+      "run_at": "document_idle"
     }
   ]
 }

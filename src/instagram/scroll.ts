@@ -1,5 +1,6 @@
 import {state} from "./constants";
 import {InstagramPosts} from "./DTO/InstagramPost";
+import {appendButton, removeButton} from "./button";
 
 function calculateMargins() {
     if (state.initialMargins !== 0) return
@@ -36,6 +37,13 @@ export function initScroll() {
         if (postsHeight === null) return
 
         const limit = postsHeight + state.initialMargins
+
+        if (window.scrollY + state.initialMargins >= limit) {
+            window.scrollTo(0, limit)
+            appendButton()
+        } else {
+            removeButton()
+        }
 
         if (window.scrollY >= limit) window.scrollTo(0, limit)
     }, { passive: true })
