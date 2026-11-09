@@ -1,16 +1,17 @@
-import {POSTS_PER_PAGE, state} from "./constants";
+import {INSTAGRAM_POSTS_PER_PAGE, state} from "./constants";
 
 let fixedButton: HTMLButtonElement | null = null;
 
-export function appendButton(): void {
+export function appendInstagramButton(): void {
     if (fixedButton) return;
 
+    const article = document.getElementById('')
     fixedButton = document.createElement("button");
     fixedButton.textContent = "Click";
     fixedButton.addEventListener("click", () => {
         console.log("Hello world");
-        state.maxPostsAllowed += POSTS_PER_PAGE
-        removeButton()
+        state.maxPostsAllowed += INSTAGRAM_POSTS_PER_PAGE
+        removeInstagramButton()
     });
 
     Object.assign(fixedButton.style, {
@@ -26,7 +27,7 @@ export function appendButton(): void {
     document.body.appendChild(fixedButton);
 }
 
-export function removeButton(): void {
+export function removeInstagramButton(): void {
     if (!fixedButton) return;
 
     fixedButton.remove();

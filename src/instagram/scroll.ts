@@ -1,6 +1,6 @@
 import {state} from "./constants";
 import {InstagramPosts} from "./DTO/InstagramPost";
-import {appendButton, removeButton} from "./button";
+import {appendInstagramButton, removeInstagramButton} from "./button";
 
 function calculateMargins() {
     if (state.initialMargins !== 0) return
@@ -19,7 +19,7 @@ function calculateMargins() {
 }
 
 function defineScrollLimit() {
-    const feed = document.querySelectorAll("main article")
+    const feed = document.querySelectorAll<HTMLElement>("main article")
     if (!feed) return
 
     InstagramPosts.instance.appendPostsToMap(feed)
@@ -37,13 +37,18 @@ export function initScroll() {
         if (postsHeight === null) return
 
         const limit = postsHeight + state.initialMargins
+        const button = document.getElementById('load-more-posts-button')
 
-        if (window.scrollY + state.initialMargins >= limit) {
-            window.scrollTo(0, limit)
-            appendButton()
-        } else {
-            removeButton()
+        if (button && (button.getBoundingClientRect().top + parseFloat(button.style.height)) < window.innerHeight - parseFloat(button.style.height) - 20) {
+            window.scrollTo(0, postsHeight - window.innerHeight)
         }
+
+        // if (window.scrollY + state.initialMargins > limit) {
+        //     window.scrollTo(0, limit)
+        //     // appendInstagramButton()
+        // } else {
+        //     // removeInstagramButton()
+        // }
 
         if (window.scrollY >= limit) window.scrollTo(0, limit)
     }, { passive: true })
