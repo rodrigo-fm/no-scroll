@@ -1,5 +1,0 @@
-article.ig-pagination-blocked,
-article.ig-pagination-blocked * {
-    visibility: hidden !important;
-    pointer-events: none !important;
-}

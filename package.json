@@ -1,6 +1,6 @@
 {
   "scripts": {
-    "build": "esbuild src/instagram/content.ts --bundle --platform=browser --format=iife --outfile=build/content.js && esbuild src/reddit/content.ts --bundle --platform=browser --format=iife --outfile=build/reddit.js"
+    "build": "esbuild src/instagram/main.ts --bundle --platform=browser --format=iife --outfile=build/content.js"
   },
   "devDependencies": {
     "esbuild": "^0.28.2"
