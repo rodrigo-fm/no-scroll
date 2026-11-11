@@ -14,25 +14,29 @@ export class InstagramPosts {
         return InstagramPosts.#instance;
     }
 
-    private addPost = (node: HTMLElement) => {
-        const post = InstagramPost.fromHtmlArticle(node)
-        if (post === null) return
-        if (!this.posts.has(post.link)) {
-            post.id = this.posts.size + 1
-            post.element.id = `feed-post--${post.id}`
-            this.posts.set(post.link, post)
-            return post
-        } else {
-            node.id = `feed-post--${this.posts.get(post.link)?.id ?? ""}`
-            return this.posts.get(post.link)
+    private addOrUpdatePost = (node: HTMLElement) => {
+        const parsed = InstagramPost.fromHtmlArticle(node)
+        if (parsed === null) return
+
+        const existing = this.posts.get(parsed.link)
+
+        if (existing) {
+            existing.element = node
+            node.id = `feed-post--${existing.id}`
+            return existing
         }
+
+        parsed.id = this.posts.size + 1
+        parsed.element.id = `feed-post--${parsed.id}`
+        this.posts.set(parsed.link, parsed)
+        return parsed
     }
 
     addPosts = (nodes: NodeList) => {
         for (const node of nodes) {
             if (!(node instanceof HTMLElement) || (node as HTMLElement).tagName !== "ARTICLE") continue
 
-            const post = this.addPost(node)
+            const post = this.addOrUpdatePost(node)
 
             if (post != undefined && post.id > PaginationHandler.instance.maxAllowedPosts) {
                 post.element.style.visibility = 'hidden'
@@ -53,9 +57,7 @@ export class InstagramPosts {
     updatePostsVisibility = () => {
         for (const post of this.posts.values()) {
             const validId = post.id <= PaginationHandler.instance.maxAllowedPosts
-            console.log(`post id ${post.id} is valid: ${validId}`)
-            if (!validId) return
-            post.element.style.visibility = 'visible'
+            post.element.style.visibility = validId ? 'visible' : 'hidden'
         }
     }
 }

@@ -20,20 +20,30 @@ export class PaginationHandler {
     appendButtonAtEndOfFeed = () => {
         if (this.button != undefined) return
 
-        const article = InstagramPosts.instance.getById(this.maxAllowedPosts)?.element
+        const article = document.getElementById(`feed-post--${this.maxAllowedPosts}`)
 
-        if (article === undefined) return
+        if (article === null) return
 
         const button = document.createElement("button")
         button.id = "show-more-posts--button"
         button.textContent = "Carregar mais postagens"
+
+        button.style.background = "linear-gradient(90deg, #feda75 0%, #fa7e1e 22%, #d62976 52%, #962fbf 75%, #4f5bd5 100%)"
+        button.style.color = "#ffffff"
+        button.style.border = "none"
+        button.style.borderRadius = "999px"
+        button.style.fontWeight = "700"
+        button.style.cursor = "pointer"
+        button.style.boxShadow = "0 8px 20px rgba(150, 47, 191, 0.25)"
+        button.style.height = "65px"
+        button.style.marginTop = "12px"
+
         button.addEventListener("click", () => {
             this.maxAllowedPosts += MAX_INSTAGRAM_POSTS_PER_PAGE
             InstagramPosts.instance.updatePostsVisibility()
             this.button?.remove()
             this.button = undefined
         })
-        button.style.marginTop = '12px'
 
         this.button = button
         article.after(button)

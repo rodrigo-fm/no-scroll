@@ -22,7 +22,6 @@ export function observeNewPosts() {
 }
 
 export function stopObservingNewPosts() {
-    console.log("stopObservingNewPosts")
     postsObserver.disconnect()
 }
 
