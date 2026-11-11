@@ -1,14 +1,12 @@
 import {InstagramPosts} from "../DTO/InstagramPosts";
-import {MAX_INSTAGRAM_POSTS_PER_PAGE} from "../costants";
+import {PaginationHandler} from "../PaginationHandler";
 
 const postsObserver = new MutationObserver((mutations) => {
     for (const mutation of mutations) {
         InstagramPosts.instance.addPosts(mutation.addedNodes)
     }
 
-    if (InstagramPosts.instance.posts.size > MAX_INSTAGRAM_POSTS_PER_PAGE) {
-        // TODO: append button after element ${feed-item--${MAX_INSTAGRAM_POSTS_PER_PAGE} here
-    }
+    PaginationHandler.instance.appendButtonAtEndOfFeed()
 });
 
 export function observeNewPosts() {

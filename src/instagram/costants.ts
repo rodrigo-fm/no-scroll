@@ -1,1 +1,0 @@
-export const MAX_INSTAGRAM_POSTS_PER_PAGE = 8

@@ -1,4 +1,4 @@
-import {MAX_INSTAGRAM_POSTS_PER_PAGE} from "../costants";
+import {PaginationHandler} from "../PaginationHandler";
 
 export class InstagramPosts {
     static #instance: InstagramPosts;
@@ -34,22 +34,29 @@ export class InstagramPosts {
 
             const post = this.addPost(node)
 
-            if (post != undefined && post.id > MAX_INSTAGRAM_POSTS_PER_PAGE) {
+            if (post != undefined && post.id > PaginationHandler.instance.maxAllowedPosts) {
                 post.element.style.visibility = 'hidden'
             }
-            console.log("posts ", this.posts)
         }
     }
 
-    getPostsUntilPosition = (position: number) => {
-        if (position >= this.posts.size) return this.posts
+    getById = (id: number) => {
+        if (id > this.posts.size) return null
 
-        const result = new Map<string, InstagramPost>()
-        for (const [key, post] of this.posts) {
-            if (result.size >= position) break
-            result.set(key, post)
+        const article = document.getElementById(`feed-post--${id}`)
+
+        if (article === null) return null
+
+        return InstagramPost.fromHtmlArticle(article)
+    }
+
+    updatePostsVisibility = () => {
+        for (const post of this.posts.values()) {
+            const validId = post.id <= PaginationHandler.instance.maxAllowedPosts
+            console.log(`post id ${post.id} is valid: ${validId}`)
+            if (!validId) return
+            post.element.style.visibility = 'visible'
         }
-        return result
     }
 }
 
