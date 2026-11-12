@@ -1,17 +1,15 @@
 import {observeNewPosts, stopObservingNewPosts} from "./listeners/posts_listener";
 
-const mainPageObserver = new MutationObserver(() => {
+window.navigation?.addEventListener('navigatesuccess', () => {
+    validateURL()
+});
+
+(() => { validateURL() })()
+
+function validateURL() {
     const isMainPage = window.location.href === "https://www.instagram.com/"
     const feed = document.querySelector('div:has(> article)');
 
-    if (isMainPage && feed != null) {
-        observeNewPosts()
-    } else {
-        stopObservingNewPosts()
-    }
-});
-
-mainPageObserver.observe(document.body, {
-    childList: true,
-    subtree: true,
-});
+    if (isMainPage && feed != null) observeNewPosts()
+    else stopObservingNewPosts()
+}

@@ -1,5 +1,4 @@
 import {InstagramPosts} from "./DTO/InstagramPosts";
-import {FEED_POST_ID} from "./constants";
 
 const MAX_INSTAGRAM_POSTS_PER_PAGE = 5
 
@@ -18,10 +17,17 @@ export class PaginationHandler {
         return PaginationHandler.#instance;
     }
 
-    appendButtonAtEndOfFeed = () => {
-        if (this.button != undefined) return
+    removeButton = () => {
+        this.button?.remove()
+        this.button = undefined
+    }
 
-        const article = document.getElementById(`${FEED_POST_ID}${this.maxAllowedPosts}`)
+    appendButtonAtEndOfFeed = () => {
+        const id = InstagramPosts.instance.currentButtonUrl
+
+        if (this.button != undefined || id === undefined) return
+
+        const article = document.getElementById(id)
 
         if (article === null) return
 
@@ -40,10 +46,10 @@ export class PaginationHandler {
         button.style.marginTop = "12px"
 
         button.addEventListener("click", () => {
+            InstagramPosts.instance.currentButtonUrl = undefined
             this.maxAllowedPosts += MAX_INSTAGRAM_POSTS_PER_PAGE
-            InstagramPosts.instance.updatePostsVisibility()
-            this.button?.remove()
-            this.button = undefined
+            InstagramPosts.instance.addPosts()
+            this.removeButton()
         })
 
         this.button = button

@@ -1,12 +1,13 @@
 import {PaginationHandler} from "../PaginationHandler";
-import {FEED_POST_ID} from "../constants";
+import {getArticles} from "../listeners/posts_listener";
 
 export class InstagramPosts {
     static #instance: InstagramPosts;
 
-    posts: Map<string, string>
+    posts: Map<string, boolean> // string: URL | boolean: should be visible
+    currentButtonUrl?: string = undefined
 
-    private constructor(posts: Map<string, string>) {
+    private constructor(posts: Map<string, boolean>) {
         this.posts = posts
     }
 
@@ -15,37 +16,30 @@ export class InstagramPosts {
         return InstagramPosts.#instance;
     }
 
-    private addPost = (node: HTMLElement) => {
-        const link = getPostUrl(node)
-        if (link !== undefined) {
-            if (this.posts.has(link)) node.id = this.posts.get(link) ?? ""
-            else this.posts.set(link, `${FEED_POST_ID}${this.posts.size + 1}`)
-        }
-        console.log("posts", this.posts)
-    }
+    addPosts = () => {
+        const articles = getArticles()
+        let hasCurrentButtonUrl = false
 
-    addPosts = (nodes: NodeList) => {
-        for (const node of nodes) {
-            if (!(node instanceof HTMLElement) || (node as HTMLElement).tagName !== "ARTICLE") continue
-
-            this.addPost(node)
-
-            if (getArticleIndexById(node) > PaginationHandler.instance.maxAllowedPosts) {
-                node.style.visibility = 'hidden'
+        articles.forEach((article) => {
+            article.id = getPostUrl(article)
+            if (this.posts.size < PaginationHandler.instance.maxAllowedPosts) {
+                this.posts.set(article.id, true)
+                if (this.posts.size === PaginationHandler.instance.maxAllowedPosts) {
+                    this.currentButtonUrl = article.id
+                    hasCurrentButtonUrl = true
+                }
             }
-        }
-    }
+            article.style.visibility = this.posts.get(article.id) != true ? 'hidden' : 'visible'
+        })
+        if (!hasCurrentButtonUrl) PaginationHandler.instance.removeButton()
+    };
 
-    updatePostsVisibility = () => {
-        let index = 0
-        this.posts.values().forEach((_) => {
-            const visible = index < PaginationHandler.instance.maxAllowedPosts
-            const element = document.getElementById(`${FEED_POST_ID}${index + 1}`)
+    initPosts = () => {
+        const articles = getArticles()
 
-            if (element != null) {
-                element.style.visibility = visible ? 'visible' : 'hidden'
-            }
-            index++
+        articles.forEach((article) => {
+            article.id = getPostUrl(article)
+            this.posts.set(article.id, true)
         })
     }
 }
@@ -53,9 +47,5 @@ export class InstagramPosts {
 const getPostUrl = (post: HTMLElement) => {
     return Array.from(post.querySelectorAll('a')).find((anchor) => {
         return anchor.href.includes("https://www.instagram.com/p")
-    })?.href
-}
-
-const getArticleIndexById = (node: HTMLElement) => {
-    return parseInt(node.id.replace(`${FEED_POST_ID}`, ""))
+    })?.href ?? ""
 }

@@ -3,25 +3,33 @@ import {PaginationHandler} from "../PaginationHandler";
 
 const postsObserver = new MutationObserver((mutations) => {
     for (const mutation of mutations) {
-        InstagramPosts.instance.addPosts(mutation.addedNodes)
-    }
+        mutation.addedNodes.forEach((node) => {
+            if (node.nodeType !== Node.ELEMENT_NODE || !(node instanceof HTMLElement)) return;
 
-    PaginationHandler.instance.appendButtonAtEndOfFeed()
+            if ((node as HTMLElement).tagName === 'ARTICLE') {
+                InstagramPosts.instance.addPosts()
+                PaginationHandler.instance.appendButtonAtEndOfFeed()
+            }
+        });
+    }
 });
 
 export function observeNewPosts() {
-    const container = document.querySelector('div:has(> article)');
+    const feed = document.querySelector('div:has(> article)')
 
-    if (container != null) {
-        InstagramPosts.instance.addPosts(document.querySelectorAll('div article'))
-        postsObserver.observe(container, {
-            childList: true,
-            subtree: true,
-        });
-    }
+    if (feed == null) return
+
+    InstagramPosts.instance.initPosts()
+    postsObserver.observe(feed, { childList: true });
 }
 
 export function stopObservingNewPosts() {
     postsObserver.disconnect()
 }
 
+export function getArticles() {
+    const htmlElements = document.querySelectorAll('div article') as NodeListOf<HTMLElement>
+    return Array.from(htmlElements).filter((article) => {
+        return article.getBoundingClientRect().height > 0
+    })
+}
