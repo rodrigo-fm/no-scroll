@@ -1,4 +1,5 @@
 import {InstagramPosts} from "./DTO/InstagramPosts";
+import {FEED_POST_ID} from "./constants";
 
 const MAX_INSTAGRAM_POSTS_PER_PAGE = 5
 
@@ -20,7 +21,7 @@ export class PaginationHandler {
     appendButtonAtEndOfFeed = () => {
         if (this.button != undefined) return
 
-        const article = document.getElementById(`feed-post--${this.maxAllowedPosts}`)
+        const article = document.getElementById(`${FEED_POST_ID}${this.maxAllowedPosts}`)
 
         if (article === null) return
 
