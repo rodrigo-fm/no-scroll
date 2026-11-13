@@ -19,7 +19,8 @@ export function observeNewPosts() {
 
     if (feed == null) return
 
-    InstagramPosts.instance.initPosts()
+    InstagramPosts.instance.addPosts()
+    PaginationHandler.instance.appendButtonAtEndOfFeed()
     postsObserver.observe(feed, { childList: true });
 }
 

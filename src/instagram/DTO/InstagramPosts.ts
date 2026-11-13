@@ -33,15 +33,6 @@ export class InstagramPosts {
         })
         if (!hasCurrentButtonUrl) PaginationHandler.instance.removeButton()
     };
-
-    initPosts = () => {
-        const articles = getArticles()
-
-        articles.forEach((article) => {
-            article.id = getPostUrl(article)
-            this.posts.set(article.id, true)
-        })
-    }
 }
 
 const getPostUrl = (post: HTMLElement) => {
