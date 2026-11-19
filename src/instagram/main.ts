@@ -1,15 +1,18 @@
-import {observeNewPosts, stopObservingNewPosts} from "./listeners/posts_listener";
+import {InstagramPosts} from "./DTO/InstagramPosts";
+import {PaginationHandler} from "./PaginationHandler";
 
-window.navigation?.addEventListener('navigatesuccess', () => {
-    validateURL()
+const postsObserver = new MutationObserver((mutations) => {
+    if (document.querySelector('div:has(> article)') === null) return
+    for (const mutation of mutations) {
+        mutation.addedNodes.forEach((node) => {
+            if (node.nodeType !== Node.ELEMENT_NODE || !(node instanceof HTMLElement)) return;
+
+            if ((node as HTMLElement).tagName === 'ARTICLE') {
+                InstagramPosts.instance.addPosts()
+                PaginationHandler.instance.appendButtonAtEndOfFeed()
+            }
+        });
+    }
 });
 
-(() => { validateURL() })()
-
-function validateURL() {
-    const isMainPage = window.location.href === "https://www.instagram.com/"
-    const feed = document.querySelector('div:has(> article)');
-
-    if (isMainPage && feed != null) observeNewPosts()
-    else stopObservingNewPosts()
-}
+postsObserver.observe(document.body, { subtree: true, childList: true})
