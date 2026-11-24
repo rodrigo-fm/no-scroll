@@ -1,10 +1,10 @@
 import {PaginationHandler} from "../PaginationHandler";
-import {getArticles} from "../listeners/posts_listener";
+import {getPosts, getPostUrl} from "../utils/posts_utils";
 
 export class InstagramPosts {
     static #instance: InstagramPosts;
 
-    posts: Map<string, boolean> // string: URL | boolean: should be visible
+    posts: Map<string, boolean> // string: post URL | boolean: should be visible
     currentButtonUrl?: string = undefined
 
     private constructor(posts: Map<string, boolean>) {
@@ -17,10 +17,10 @@ export class InstagramPosts {
     }
 
     addPosts = () => {
-        const articles = getArticles()
+        const articles = getPosts()
         let hasCurrentButtonUrl = false
 
-        articles.forEach((article) => {
+        articles.forEach((article: HTMLElement) => {
             article.id = getPostUrl(article)
             if (this.posts.size < PaginationHandler.instance.maxAllowedPosts) {
                 this.posts.set(article.id, true)
@@ -33,10 +33,4 @@ export class InstagramPosts {
         })
         if (!hasCurrentButtonUrl) PaginationHandler.instance.removeButton()
     };
-}
-
-const getPostUrl = (post: HTMLElement) => {
-    return Array.from(post.querySelectorAll('a')).find((anchor) => {
-        return anchor.href.includes("https://www.instagram.com/p")
-    })?.href ?? ""
 }

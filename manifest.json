@@ -3,11 +3,21 @@
   "name": "Instagram Feed Pagination",
   "version": "0.1.0",
   "description": "Reveal Instagram posts in batches of ten.",
+  "permissions": [
+    "webRequest",
+    "webRequestBlocking"
+  ],
+  "host_permissions": [
+    "https://www.instagram.com/*"
+  ],
   "content_scripts": [
     {
       "matches": ["https://www.instagram.com/*"],
-      "js": ["build/content.js"],
+      "js": ["build/instagram/content.js"],
       "run_at": "document_idle"
     }
-  ]
+  ],
+  "background": {
+    "scripts": ["build/instagram/background.js"]
+  }
 }
