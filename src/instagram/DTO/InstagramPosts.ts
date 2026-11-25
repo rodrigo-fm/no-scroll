@@ -17,20 +17,17 @@ export class InstagramPosts {
     }
 
     addPosts = () => {
-        const articles = getPosts()
-        let hasCurrentButtonUrl = false
-
-        articles.forEach((article: HTMLElement) => {
-            article.id = getPostUrl(article)
-            if (this.posts.size < PaginationHandler.instance.maxAllowedPosts) {
-                this.posts.set(article.id, true)
-                if (this.posts.size === PaginationHandler.instance.maxAllowedPosts) {
-                    this.currentButtonUrl = article.id
-                    hasCurrentButtonUrl = true
-                }
+        getPosts().forEach((post: HTMLElement) => {
+            post.id = getPostUrl(post)
+            if (!this.posts.has(post.id)) {
+                this.posts.set(post.id, true)
+                this.currentButtonUrl = [...this.posts.keys()].at(-1)
             }
-            article.style.visibility = this.posts.get(article.id) != true ? 'hidden' : 'visible'
         })
-        if (!hasCurrentButtonUrl) PaginationHandler.instance.removeButton()
+        blockRequests(this.posts.size >= PaginationHandler.instance.maxAllowedPosts)
     };
+}
+
+function blockRequests(value: boolean): void {
+    browser.runtime.sendMessage({ type: "setShouldCancel", value });
 }

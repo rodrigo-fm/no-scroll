@@ -25,11 +25,16 @@ export class PaginationHandler {
     appendButtonAtEndOfFeed = () => {
         const id = InstagramPosts.instance.currentButtonUrl
 
-        if (this.button != undefined || id === undefined) return
+        if (id === undefined) {
+            this.removeButton()
+            return
+        }
 
         const article = document.getElementById(id)
 
         if (article === null) return
+
+        this.removeButton()
 
         const button = document.createElement("button")
         button.id = "show-more-posts--button"
