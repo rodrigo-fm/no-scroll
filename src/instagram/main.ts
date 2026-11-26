@@ -1,18 +1,37 @@
 import {InstagramPosts} from "./DTO/InstagramPosts";
 import {PaginationHandler} from "./PaginationHandler";
 
-const postsObserver = new MutationObserver((mutations) => {
-    if (document.querySelector('div:has(> article)') === null) return
+function hasNewPosts(mutations: MutationRecord[]): boolean {
+    if (document.querySelector('div:has(> article)') === null) return false
     for (const mutation of mutations) {
-        mutation.addedNodes.forEach((node) => {
-            if (node.nodeType !== Node.ELEMENT_NODE || !(node instanceof HTMLElement)) return;
+        for (const node of mutation.addedNodes) {
+            if (node.nodeType !== Node.ELEMENT_NODE) continue;
 
-            if ((node as HTMLElement).tagName === 'ARTICLE') {
-                InstagramPosts.instance.addPosts()
-                PaginationHandler.instance.appendButtonAtEndOfFeed()
+            const element = node as Element;
+            if (element.tagName === 'ARTICLE') {
+                return true
             }
-        });
+        }
+    }
+    return false
+}
+
+const postsObserver = new MutationObserver((mutations: MutationRecord[]) => {
+    if (window.location.href !== "https://www.instagram.com/") {
+        console.log("returning")
+        return
+    }
+    if (hasNewPosts(mutations)) {
+        blockRequests(true)
+        InstagramPosts.instance.addPosts()
+        PaginationHandler.instance.appendButtonAtEndOfFeed()
     }
 });
 
 postsObserver.observe(document.body, { subtree: true, childList: true})
+
+export function blockRequests(value: boolean): void {
+    const loader = document.querySelector('[data-visualcompletion="loading-state"]')?.parentElement
+    loader.style.display = value ? 'none' : 'block'
+    browser.runtime.sendMessage({ type: "setShouldCancel", value });
+}

@@ -1,11 +1,9 @@
-import {PaginationHandler} from "../PaginationHandler";
 import {getPosts, getPostUrl} from "../utils/posts_utils";
 
 export class InstagramPosts {
     static #instance: InstagramPosts;
 
     posts: Map<string, boolean> // string: post URL | boolean: should be visible
-    currentButtonUrl?: string = undefined
 
     private constructor(posts: Map<string, boolean>) {
         this.posts = posts
@@ -16,18 +14,14 @@ export class InstagramPosts {
         return InstagramPosts.#instance;
     }
 
+    getLastPostURL = (): string => [...this.posts.keys()].at(-1) ?? ""
+
     addPosts = () => {
         getPosts().forEach((post: HTMLElement) => {
             post.id = getPostUrl(post)
             if (!this.posts.has(post.id)) {
                 this.posts.set(post.id, true)
-                this.currentButtonUrl = [...this.posts.keys()].at(-1)
             }
         })
-        blockRequests(this.posts.size >= PaginationHandler.instance.maxAllowedPosts)
     };
-}
-
-function blockRequests(value: boolean): void {
-    browser.runtime.sendMessage({ type: "setShouldCancel", value });
 }

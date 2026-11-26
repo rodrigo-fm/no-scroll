@@ -1,12 +1,10 @@
 import {InstagramPosts} from "./DTO/InstagramPosts";
-
-const MAX_INSTAGRAM_POSTS_PER_PAGE = 5
+import {blockRequests} from "./main";
 
 export class PaginationHandler {
     static #instance: PaginationHandler;
 
     button?: HTMLElement = undefined
-    maxAllowedPosts = MAX_INSTAGRAM_POSTS_PER_PAGE
 
     private constructor() {
 
@@ -23,13 +21,7 @@ export class PaginationHandler {
     }
 
     appendButtonAtEndOfFeed = () => {
-        const id = InstagramPosts.instance.currentButtonUrl
-
-        if (id === undefined) {
-            this.removeButton()
-            return
-        }
-
+        const id = InstagramPosts.instance.getLastPostURL()
         const article = document.getElementById(id)
 
         if (article === null) return
@@ -51,10 +43,8 @@ export class PaginationHandler {
         button.style.marginTop = "12px"
 
         button.addEventListener("click", () => {
-            InstagramPosts.instance.currentButtonUrl = undefined
-            this.maxAllowedPosts += MAX_INSTAGRAM_POSTS_PER_PAGE
-            InstagramPosts.instance.addPosts()
             this.removeButton()
+            blockRequests(false)
         })
 
         this.button = button
