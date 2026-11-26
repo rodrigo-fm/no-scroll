@@ -6,11 +6,7 @@ function hasNewPosts(mutations: MutationRecord[]): boolean {
     for (const mutation of mutations) {
         for (const node of mutation.addedNodes) {
             if (node.nodeType !== Node.ELEMENT_NODE) continue;
-
-            const element = node as Element;
-            if (element.tagName === 'ARTICLE') {
-                return true
-            }
+            if ((node as Element).tagName === 'ARTICLE') return true
         }
     }
     return false
