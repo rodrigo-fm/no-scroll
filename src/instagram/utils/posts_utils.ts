@@ -3,7 +3,8 @@ export function getPosts(): HTMLElement[] {
 }
 
 export function getPostUrl(post: HTMLElement): string {
+    const pattern = /^https:\/\/www\.instagram\.com\/p\/[^/]+\/$/;
     return Array.from(post.querySelectorAll('a')).find((anchor) => {
-        return anchor.href.includes("https://www.instagram.com/p")
+        return pattern.test(anchor.href)
     })?.href ?? ""
 }
