@@ -1,8 +1,5 @@
 export function getPosts(): HTMLElement[] {
-    const htmlElements = document.querySelectorAll('div article') as NodeListOf<HTMLElement>
-    return Array.from(htmlElements).filter((article: HTMLElement) => {
-        return article.getBoundingClientRect().height > 0
-    })
+    return Array.from(document.querySelectorAll('div article') as NodeListOf<HTMLElement>)
 }
 
 export function getPostUrl(post: HTMLElement): string {
