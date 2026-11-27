@@ -1,10 +1,10 @@
 import {InstagramPosts} from "./DTO/InstagramPosts";
 import {blockRequests} from "./main";
 
+const BUTTON_ID = "show-more-posts--button"
+
 export class PaginationHandler {
     static #instance: PaginationHandler;
-
-    button?: HTMLElement = undefined
 
     private constructor() {
 
@@ -16,20 +16,26 @@ export class PaginationHandler {
     }
 
     removeButton = () => {
-        this.button?.remove()
-        this.button = undefined
+        this.getButton()?.remove()
     }
+
+    getButton = (): HTMLElement | null => document.getElementById(BUTTON_ID)
 
     appendButtonAtEndOfFeed = () => {
         const id = InstagramPosts.instance.getLastPostURL()
         const article = document.getElementById(id)
 
-        if (article === null) return
+        if (article === null) {
+            this.removeButton()
+            return
+        }
+
+        if (this.getButton()?.nextElementSibling === null) return
 
         this.removeButton()
 
         const button = document.createElement("button")
-        button.id = "show-more-posts--button"
+        button.id = BUTTON_ID
         button.textContent = "Carregar mais postagens"
 
         button.style.background = "linear-gradient(90deg, #feda75 0%, #fa7e1e 22%, #d62976 52%, #962fbf 75%, #4f5bd5 100%)"
@@ -47,7 +53,6 @@ export class PaginationHandler {
             blockRequests(false)
         })
 
-        this.button = button
         article.after(button)
     }
 }

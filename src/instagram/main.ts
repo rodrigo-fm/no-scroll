@@ -4,6 +4,11 @@ import {PaginationHandler} from "./PaginationHandler";
 let feed: Element | null = null
 let isObservingFeed: boolean = false
 
+/**
+ * TODO: add flag to prevent button appending when the page is loading more posts
+ *  appended button now doesn't make the articles disappear from the div. I have to manually remove the button on scroll up
+ */
+
 function hasNewPosts(mutations: MutationRecord[]): boolean {
     for (const mutation of mutations) {
         for (const node of mutation.addedNodes) {
