@@ -1,5 +1,6 @@
 import {InstagramPosts} from "./DTO/InstagramPosts";
 import {blockRequests} from "./main";
+import {isMobileDevice} from "./utils/device_type_utils";
 
 const BUTTON_ID = "show-more-posts--button"
 
@@ -8,8 +9,11 @@ export class PaginationHandler {
 
     private readonly button: HTMLButtonElement
     isLoadingPosts: boolean = false
+    isMobileDevice: boolean = false
 
     private constructor() {
+        this.isMobileDevice = isMobileDevice()
+
         this.button = document.createElement("button")
         this.button.style.background = "linear-gradient(90deg, #feda75 0%, #fa7e1e 22%, #d62976 52%, #962fbf 75%, #4f5bd5 100%)"
         this.button.style.color = "#ffffff"
@@ -19,7 +23,7 @@ export class PaginationHandler {
         this.button.style.cursor = "pointer"
         this.button.style.boxShadow = "0 8px 20px rgba(150, 47, 191, 0.25)"
         this.button.style.height = "65px"
-        this.button.style.marginTop = "12px"
+        this.button.style.margin = "12px"
         this.button.id = BUTTON_ID
         this.button.textContent = makeButtonText()
 
