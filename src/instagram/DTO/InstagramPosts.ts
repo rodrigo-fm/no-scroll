@@ -1,4 +1,5 @@
 import {getPosts, getPostUrl} from "../utils/posts_utils";
+import {PaginationHandler} from "../PaginationHandler";
 
 export class InstagramPosts {
     static #instance: InstagramPosts;
@@ -20,6 +21,7 @@ export class InstagramPosts {
         getPosts().forEach((post: HTMLElement) => {
             post.id = getPostUrl(post)
             if (!this.posts.has(post.id)) {
+                PaginationHandler.instance.isLoadingPosts = false
                 this.posts.set(post.id, true)
             }
         })
