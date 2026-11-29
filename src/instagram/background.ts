@@ -7,7 +7,7 @@ function holdByHeader(
     details: browser.webRequest._OnBeforeSendHeadersDetails
 ): browser.webRequest.BlockingResponse | Promise<browser.webRequest.BlockingResponse> {
     const isTarget = (details.requestHeaders ?? []).some(
-        (header) => header.name.toLowerCase() === "x-fb-friendly-name"
+        (header) => header.value === "PolarisFeedRootPaginationCachedQuery_subscribe"
     );
     if (!isTarget || !shouldCancel) return {};
 
