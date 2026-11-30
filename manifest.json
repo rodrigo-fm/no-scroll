@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Instagram Feed Pagination",
-  "version": "0.1.0",
-  "description": "Reveal Instagram posts in batches of ten.",
+  "version": "1.0.0",
+  "description": "Replaces instagram's infinite scroll by a \"load more posts\" button",
   "permissions": [
     "webRequest",
     "webRequestBlocking"
