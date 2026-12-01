@@ -3,6 +3,7 @@
     "build": "esbuild src/instagram/main.ts --bundle --platform=browser --format=iife --outfile=build/instagram/content.js && esbuild src/instagram/background.ts --bundle --platform=browser --format=iife --outfile=build/instagram/background.js"
   },
   "devDependencies": {
-    "esbuild": "^0.28.2"
+    "esbuild": "^0.28.2",
+    "web-ext": "^10.8.0"
   }
 }

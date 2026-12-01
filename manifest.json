@@ -3,6 +3,14 @@
   "name": "Instagram Feed Pagination",
   "version": "1.0.0",
   "description": "Replaces instagram's infinite scroll by a \"load more posts\" button",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "end-feed-pagination@rodrigo-fm",
+      "data_collection_permissions": {
+        "required": ["none"]
+      }
+    }
+  },
   "permissions": [
     "webRequest",
     "webRequestBlocking"
