@@ -1,5 +1,6 @@
 import {InstagramPosts} from "./DTO/InstagramPosts";
 import {PaginationHandler} from "./PaginationHandler";
+import {SET_SHOULD_CANCEL_EVENT} from "./events";
 
 let feed: Element | null = null
 let isObservingFeed: boolean = false
@@ -46,5 +47,5 @@ mainObserver.observe(document.body, { subtree: true, childList: true})
 export function blockRequests(value: boolean): void {
     const loader = document.querySelector('[data-visualcompletion="loading-state"]')?.parentElement
     loader.style.display = value ? 'none' : 'block'
-    browser.runtime.sendMessage({ type: "setShouldCancel", value });
+    window.dispatchEvent(new CustomEvent(SET_SHOULD_CANCEL_EVENT, { detail: value }));
 }

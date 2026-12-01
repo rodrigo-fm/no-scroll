@@ -12,11 +12,11 @@ await Promise.all([
     outfile: "build/instagram/content.js",
   }),
   build({
-    entryPoints: ["src/instagram/background.ts"],
+    entryPoints: ["src/instagram/request_interceptor.ts"],
     bundle: true,
     platform: "browser",
     format: "iife",
-    outfile: "build/instagram/background.js",
+    outfile: "build/instagram/interceptor.js",
   }),
 ]);
 
@@ -24,5 +24,5 @@ const manifest = await readFile("manifest.json", "utf8");
 await writeFile(
   "build/manifest.json",
   manifest.replaceAll("build/instagram/content.js", "instagram/content.js")
-    .replaceAll("build/instagram/background.js", "instagram/background.js"),
+    .replaceAll("build/instagram/interceptor.js", "instagram/interceptor.js"),
 );
