@@ -5,15 +5,16 @@ export function getPosts(): HTMLElement[] {
 }
 
 export function getPostUrl(post: HTMLElement): string {
+    const adsPattern = /^https:\/\/www\.facebook\.com\/ads\/ig_redirect\/.*$/;
     if (PaginationHandler.instance.isMobileDevice) {
         const pattern = /^https:\/\/www\.instagram\.com\/[^/]+\/(?:p|reel)\/[^/]+\/$/;
         return Array.from(post.querySelectorAll('a')).find((anchor) => {
-            return pattern.test(anchor.href)
+            return pattern.test(anchor.href) || adsPattern.test(anchor.href);
         })?.href ?? ""
     } else {
         const pattern = /^https:\/\/www\.instagram\.com\/p\/[^/]+\/$/;
         return Array.from(post.querySelectorAll('a')).find((anchor) => {
-            return pattern.test(anchor.href)
+            return pattern.test(anchor.href) || adsPattern.test(anchor.href)
         })?.href ?? ""
     }
 }
