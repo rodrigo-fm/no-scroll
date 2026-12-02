@@ -1,9 +1,19 @@
 {
+  "name": "instagram-feed-pagination",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
   "scripts": {
-    "build": "esbuild src/instagram/main.ts --bundle --platform=browser --format=iife --outfile=build/instagram/content.js && esbuild src/instagram/background.ts --bundle --platform=browser --format=iife --outfile=build/instagram/background.js"
+    "clean": "node scripts/clean.mjs",
+    "build": "npm run clean && node scripts/build.mjs",
+    "package": "npm run build && web-ext build --source-dir build --artifacts-dir web-ext-artifacts --overwrite-dest"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "npm": ">=8.0.0"
   },
   "devDependencies": {
-    "esbuild": "^0.28.2",
-    "web-ext": "^10.8.0"
+    "esbuild": "0.28.2",
+    "web-ext": "10.8.0"
   }
 }

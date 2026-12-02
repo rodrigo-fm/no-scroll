@@ -5,7 +5,7 @@
   "description": "Replaces instagram's infinite scroll by a \"load more posts\" button",
   "browser_specific_settings": {
     "gecko": {
-      "id": "end-feed-pagination@rodrigo-fm",
+      "id": "remove-infinite-scroll@rodrigo-fm",
       "data_collection_permissions": {
         "required": ["none"]
       }
