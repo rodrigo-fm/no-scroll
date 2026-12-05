@@ -1,6 +1,6 @@
 import {PaginationHandler} from "./PaginationHandler";
 import {SET_SHOULD_CANCEL_EVENT} from "./events";
-import {InstagramPosts} from "./DTO/InstagramPosts";
+import {InstagramPosts} from "./InstagramPosts";
 
 let feed: Element | null = null
 let isObservingFeed = false

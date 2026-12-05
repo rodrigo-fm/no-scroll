@@ -1,6 +1,3 @@
-// Runs in the page's MAIN world so it can delay Instagram's own feed pagination requests.
-// Replaces the MV2-only blocking webRequest listener, so it works in Chrome and Firefox MV3.
-
 import {SET_SHOULD_CANCEL_EVENT} from "./events";
 
 const TARGET_HEADER_VALUE = "PolarisFeedRootPaginationCachedQuery_subscribe";
@@ -48,7 +45,6 @@ function hasTargetHeader(headers: HeadersInit | undefined): boolean {
     return false;
 }
 
-// fetch
 const originalFetch = window.fetch;
 window.fetch = function (this: unknown, input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
     const url = input instanceof Request ? input.url : input;
@@ -60,7 +56,6 @@ window.fetch = function (this: unknown, input: RequestInfo | URL, init?: Request
     return hold(() => originalFetch.call(this, input, init));
 };
 
-// XMLHttpRequest
 const xhrState = new WeakMap<XMLHttpRequest, { isGraphql: boolean; isTarget: boolean; aborted: boolean }>();
 const originalOpen = XMLHttpRequest.prototype.open;
 const originalSetRequestHeader = XMLHttpRequest.prototype.setRequestHeader;
