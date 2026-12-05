@@ -39,18 +39,16 @@ export class PaginationHandler {
         return PaginationHandler.#instance;
     }
 
-    removeButton = () => {
-        this.getButton()?.remove()
-    }
+    removeButton = (): void => this.getButton()?.remove()
 
     getButton = (): HTMLElement | null => document.getElementById(BUTTON_ID)
 
     appendButtonAtEndOfFeed = () => {
         if (this.isLoadingPosts) return
-        const id = InstagramPosts.instance.getLastPostURL()
-        const article = document.getElementById(id)
 
-        if (article === null) {
+        const lastPost = InstagramPosts.instance.getLastPost()
+
+        if (lastPost === null) {
             this.removeButton()
             return
         }
@@ -58,7 +56,7 @@ export class PaginationHandler {
         if (this.getButton()?.nextElementSibling === null) return
 
         this.removeButton()
-        article.after(this.button)
+        lastPost.after(this.button)
     }
 }
 

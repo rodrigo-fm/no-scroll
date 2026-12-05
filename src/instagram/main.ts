@@ -1,14 +1,9 @@
-import {InstagramPosts} from "./DTO/InstagramPosts";
 import {PaginationHandler} from "./PaginationHandler";
 import {SET_SHOULD_CANCEL_EVENT} from "./events";
+import {InstagramPosts} from "./DTO/InstagramPosts";
 
 let feed: Element | null = null
-let isObservingFeed: boolean = false
-
-/**
- * TODO: add flag to prevent button appending when the page is loading more posts
- *  appended button now doesn't make the articles disappear from the div. I have to manually remove the button on scroll up
- */
+let isObservingFeed = false
 
 function hasNewPosts(mutations: MutationRecord[]): boolean {
     for (const mutation of mutations) {
@@ -23,21 +18,24 @@ function hasNewPosts(mutations: MutationRecord[]): boolean {
 const feedObserver = new MutationObserver((mutations: MutationRecord[]) => {
     if (hasNewPosts(mutations)) {
         blockRequests(true)
-        InstagramPosts.instance.addPosts()
+        PaginationHandler.instance.isLoadingPosts = false
         PaginationHandler.instance.appendButtonAtEndOfFeed()
     }
 })
 
 const mainObserver = new MutationObserver(() => {
-    if (window.location.href !== "https://www.instagram.com/") {
+    if (window.location.href.split("?")[0] !== "https://www.instagram.com/") {
         isObservingFeed = false
         feedObserver.disconnect()
         return
     }
 
+    if (isObservingFeed) return
+
     feed = document.querySelector('div:has(> article)')
-    if (feed != null && !isObservingFeed) {
+    if (feed != null) {
         isObservingFeed = true
+        InstagramPosts.instance.feed = feed
         feedObserver.observe(feed, { childList: true, subtree: true })
     }
 });
