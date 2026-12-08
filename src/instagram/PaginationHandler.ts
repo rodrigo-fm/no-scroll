@@ -17,7 +17,6 @@ export class PaginationHandler {
         this.button.style.borderRadius = "5px"
         this.button.style.fontWeight = "700"
         this.button.style.cursor = "pointer"
-        this.button.style.boxShadow = "0 8px 20px rgba(150, 47, 191, 0.25)"
         this.button.style.height = "54px"
         this.button.style.margin = "12px"
         this.button.id = BUTTON_ID
