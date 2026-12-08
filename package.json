@@ -1,12 +1,10 @@
 {
-  "name": "instagram-feed-pagination",
-  "version": "1.0.0",
+  "name": "remove-infinite-scroll",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
   "scripts": {
-    "clean": "node scripts/clean.mjs",
-    "build": "npm run clean && node scripts/build.mjs",
-    "package": "npm run build && web-ext build --source-dir build --artifacts-dir web-ext-artifacts --overwrite-dest"
+    "build": "node scripts/clean.mjs && node scripts/build.mjs && web-ext build --source-dir build --artifacts-dir build --filename build.xpi --overwrite-dest"
   },
   "engines": {
     "node": ">=20.0.0",
