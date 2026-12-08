@@ -63,7 +63,7 @@ The build was tested in Linux with Node.js 26.13.1 and npm 12.2.3. The direct bu
    npm run build
    ```
 
-   This executes `scripts/clean.mjs` and `scripts/build.mjs`, bundles the Instagram and Reddit content scripts and request interceptors, and generates a standalone extension in `build/`.
+   This executes `scripts/clean.mjs` and `scripts/build.mjs`, bundles the Instagram and Reddit content scripts and request interceptors, and generates a standalone extension in `build/`, including the installable `build/archive.xpi` package.
 
 ## Generated files
 
@@ -78,19 +78,20 @@ build/
   reddit/
     content.js
     interceptor.js
+  archive.xpi
 ```
 
-The generated `build/manifest.json` is a standalone copy of the manifest with paths relative to `build/`. The submitted source and generated bundle can be reconstructed exactly by running the steps above.
+The generated `build/manifest.json` is a standalone copy of the manifest with paths relative to `build/`. The submitted source, generated bundle, and `build/archive.xpi` package can be reconstructed exactly by running the steps above.
 
-## Create an installable ZIP
+## Create an installable XPI
 
-To create an add-on package:
+The build command creates the installable package automatically. You can also run:
 
 ```sh
 npm run package
 ```
 
-The package command cleans and rebuilds the extension, then uses `web-ext` 10.8.0 to write the ZIP to `web-ext-artifacts/`. This packaging step is optional for rebuilding from source.
+This cleans and rebuilds the extension, then uses `web-ext` 10.8.0 to write `build/archive.xpi`.
 
 ## Troubleshooting
 

@@ -5,8 +5,8 @@
   "type": "module",
   "scripts": {
     "clean": "node scripts/clean.mjs",
-    "build": "npm run clean && node scripts/build.mjs",
-    "package": "npm run build && web-ext build --source-dir build --artifacts-dir web-ext-artifacts --overwrite-dest"
+    "build": "npm run clean && node scripts/build.mjs && web-ext build --source-dir build --artifacts-dir build --filename Archive.xpi --overwrite-dest",
+    "package": "npm run build"
   },
   "engines": {
     "node": ">=20.0.0",

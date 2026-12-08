@@ -15,7 +15,8 @@
     }
   },
   "host_permissions": [
-    "https://www.instagram.com/*"
+    "https://www.instagram.com/*",
+    "https://www.reddit.com/*"
   ],
   "content_scripts": [
     {
