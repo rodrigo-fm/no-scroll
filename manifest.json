@@ -8,7 +8,9 @@
       "id": "remove-infinite-scroll@rodrigo-fm",
       "strict_min_version": "128.0",
       "data_collection_permissions": {
-        "required": ["none"]
+        "required": [
+          "none"
+        ]
       }
     }
   },
@@ -17,14 +19,41 @@
   ],
   "content_scripts": [
     {
-      "matches": ["https://www.instagram.com/*"],
-      "js": ["build/instagram/interceptor.js"],
+      "matches": [
+        "https://www.instagram.com/*"
+      ],
+      "js": [
+        "build/instagram/interceptor.js"
+      ],
       "run_at": "document_start",
       "world": "MAIN"
     },
     {
-      "matches": ["https://www.instagram.com/*"],
-      "js": ["build/instagram/content.js"],
+      "matches": [
+        "https://www.instagram.com/*"
+      ],
+      "js": [
+        "build/instagram/content.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://www.reddit.com/*"
+      ],
+      "js": [
+        "build/reddit/interceptor.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://www.reddit.com/*"
+      ],
+      "js": [
+        "build/reddit/content.js"
+      ],
       "run_at": "document_idle"
     }
   ]

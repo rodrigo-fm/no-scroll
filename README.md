@@ -1,10 +1,10 @@
-# Instagram Feed Pagination
+# Social media feed pagination
 
-Firefox and Chrome (Manifest V3) extension that replaces Instagram's infinite feed loading with a **Load more posts** button.
+Firefox and Chrome (Manifest V3) extension that replaces Instagram's and Reddit's infinite feed loading with a **Load more posts** button.
 
 ## Source and build contents
 
-- `src/instagram/` — TypeScript source code
+- `src/instagram/` and `src/reddit/` — TypeScript source code
 - `manifest.json` — root development manifest
 - `scripts/build.mjs` — reproducible JavaScript build script
 - `scripts/clean.mjs` — removes the previous build output
@@ -63,7 +63,7 @@ The build was tested in Linux with Node.js 26.13.1 and npm 12.2.3. The direct bu
    npm run build
    ```
 
-   This executes `scripts/clean.mjs` and `scripts/build.mjs`, bundles `src/instagram/main.ts` and `src/instagram/request_interceptor.ts`, and generates a standalone extension in `build/`.
+   This executes `scripts/clean.mjs` and `scripts/build.mjs`, bundles the Instagram and Reddit content scripts and request interceptors, and generates a standalone extension in `build/`.
 
 ## Generated files
 
@@ -73,6 +73,9 @@ After a successful build:
 build/
   manifest.json
   instagram/
+    content.js
+    interceptor.js
+  reddit/
     content.js
     interceptor.js
 ```
