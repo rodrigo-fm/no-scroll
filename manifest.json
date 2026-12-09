@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Instagram Feed Pagination",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Replaces instagram's infinite scroll by a \"load more posts\" button",
   "browser_specific_settings": {
     "gecko": {
