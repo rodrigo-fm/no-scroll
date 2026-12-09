@@ -1,4 +1,4 @@
-import {blockRequests} from "../instagram/main";
+import {blockRedditRequests} from "./main";
 
 const BUTTON_ID = "show-more-posts--button"
 
@@ -24,7 +24,7 @@ export class RedditPaginationHandler {
         this.button.addEventListener("click", () => {
             this.isLoadingPosts = true
             this.removeButton()
-            blockRequests(false)
+            blockRedditRequests(false)
         })
     }
 
