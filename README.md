@@ -1,15 +1,8 @@
 # Instagram Feed Pagination
 
-Firefox and Chrome (Manifest V3) extension that replaces Instagram's infinite feed loading with a **Load more posts** button.
+Firefox and Chrome extension that replaces Instagram's infinite feed loading with a **Load more posts** button.
 
-## Source and build contents
+### Download links
 
-- `src/` — TypeScript source code
-- `manifest.json` — root development manifest
-- `scripts/build.mjs` — reproducible JavaScript build script
-- `scripts/clean.mjs` — removes the previous build output
-- `package.json` — npm scripts and exact direct dependency versions
-- `package-lock.json` — complete locked dependency tree
-- `build/` — generated add-on files
-
-The repository does not require a compiler or package-specific global installation. The build uses npm and esbuild.
+- Chromium browsers: https://chromewebstore.google.com/detail/instagram-feed-pagination/pjhceijdpgdjdchleadbefmbfokmcmgl
+- Firefox: https://addons.mozilla.org/en-US/firefox/addon/instagram-feed-pagination/
