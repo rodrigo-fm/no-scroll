@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Remove infinite scroll",
-  "version": "1.0.1",
+  "version": "2.0.0",
   "description": "Replaces social media's infinite scroll by a \"load more posts\" button",
   "browser_specific_settings": {
     "gecko": {
