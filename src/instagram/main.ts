@@ -2,7 +2,6 @@ import {PaginationHandler} from "./PaginationHandler";
 import {SET_SHOULD_CANCEL_EVENT} from "./events";
 import {InstagramPosts} from "./InstagramPosts";
 
-let feed: Element | null = null
 let isObservingFeed = false
 
 function hasNewPosts(mutations: MutationRecord[]): boolean {
@@ -32,7 +31,7 @@ const mainObserver = new MutationObserver(() => {
 
     if (isObservingFeed) return
 
-    feed = document.querySelector('div:has(> article)')
+    const feed = document.querySelector('div:has(> article)')
     if (feed != null) {
         isObservingFeed = true
         InstagramPosts.instance.feed = feed

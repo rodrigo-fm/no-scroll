@@ -1,30 +1,60 @@
 {
   "manifest_version": 3,
-  "name": "Instagram Feed Pagination",
-  "version": "1.0.1",
-  "description": "Replaces instagram's infinite scroll by a \"load more posts\" button",
+  "name": "Remove infinite scroll",
+  "version": "2.0.0",
+  "description": "Replaces social media's infinite scroll by a \"load more posts\" button",
   "browser_specific_settings": {
     "gecko": {
       "id": "remove-infinite-scroll@rodrigo-fm",
       "strict_min_version": "128.0",
       "data_collection_permissions": {
-        "required": ["none"]
+        "required": [
+          "none"
+        ]
       }
     }
   },
   "host_permissions": [
-    "https://www.instagram.com/*"
+    "https://www.instagram.com/*",
+    "https://www.reddit.com/*"
   ],
   "content_scripts": [
     {
-      "matches": ["https://www.instagram.com/*"],
-      "js": ["build/instagram/interceptor.js"],
+      "matches": [
+        "https://www.instagram.com/*"
+      ],
+      "js": [
+        "build/instagram/interceptor.js"
+      ],
       "run_at": "document_start",
       "world": "MAIN"
     },
     {
-      "matches": ["https://www.instagram.com/*"],
-      "js": ["build/instagram/content.js"],
+      "matches": [
+        "https://www.instagram.com/*"
+      ],
+      "js": [
+        "build/instagram/content.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://www.reddit.com/*"
+      ],
+      "js": [
+        "build/reddit/interceptor.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://www.reddit.com/*"
+      ],
+      "js": [
+        "build/reddit/content.js"
+      ],
       "run_at": "document_idle"
     }
   ]
