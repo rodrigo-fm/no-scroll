@@ -1,7 +1,7 @@
 import {SET_SHOULD_CANCEL_REDDIT_EVENT} from "./events";
 
-const LOAD_MORE_POSTS_URL_PREFIX =
-    "www.reddit.com/svc/shreddit/feeds/interest-home-feed?after=";
+const HOME_FEED_PREFIX = "www.reddit.com/svc/shreddit/feeds/interest-home-feed?after=";
+const SUBREDDIT_PREFIX = "www.reddit.com/svc/shreddit/community-more-posts"
 
 let shouldCancel = false;
 const heldRequests: Array<() => void> = [];
@@ -27,7 +27,9 @@ function hold<T>(send: () => T | Promise<T>): Promise<T> {
 function isLoadMorePostsUrl(url: string | URL): boolean {
     try {
         const parsed = new URL(url, location.href);
-        return `${parsed.hostname}${parsed.pathname}${parsed.search}`.startsWith(LOAD_MORE_POSTS_URL_PREFIX);
+        const fullUrl = `${parsed.hostname}${parsed.pathname}${parsed.search}`
+        // if (fullUrl.includes("svc/shreddit/community-more-posts")) console.log(`fullUrl: ${fullUrl} | startsWith: ${fullUrl.startsWith(HOME_FEED_PREFIX) || fullUrl.startsWith(SUBREDDIT_PREFIX)}`);
+        return fullUrl.startsWith(HOME_FEED_PREFIX) || fullUrl.startsWith(SUBREDDIT_PREFIX);
     } catch {
         return false;
     }
@@ -69,8 +71,10 @@ XMLHttpRequest.prototype.send = function (this: XMLHttpRequest, body?: Document 
 };
 
 window.addEventListener(SET_SHOULD_CANCEL_REDDIT_EVENT, (event: Event) => {
+    console.log("event received")
     const value = (event as CustomEvent).detail;
     if (typeof value !== "boolean") return;
+    console.log(`should cancel: ${shouldCancel}`)
     shouldCancel = value;
     if (!shouldCancel) releaseHeldRequests();
 });
