@@ -1,1 +1,1 @@
-export const SET_SHOULD_CANCEL_REDDIT_EVENT = "no-scroll:set-should-cancel";
+export const LOAD_NEXT_PAGE_REDDIT_EVENT = "no-scroll:reddit-load-next-page";

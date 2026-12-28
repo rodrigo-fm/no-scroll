@@ -1,12 +1,19 @@
-import {blockRedditRequests} from "./main";
+import {LOAD_NEXT_PAGE_REDDIT_EVENT} from "./events";
+import {getPageKey} from "./pagination_url";
 
 const BUTTON_ID = "show-more-posts--button"
+const LOADER_SELECTOR = 'shreddit-feed > faceplate-partial[slot="load-after"]'
+
+interface NextPage {
+    loader: HTMLElement
+    key: string
+}
 
 export class RedditPaginationHandler {
     static #instance: RedditPaginationHandler;
 
     private readonly button: HTMLButtonElement
-    isLoadingPosts: boolean = false
+    private requestedPageKey: string | null = null
 
     private constructor() {
         this.button = document.createElement("button")
@@ -21,11 +28,7 @@ export class RedditPaginationHandler {
         this.button.id = BUTTON_ID
         this.button.textContent = makeButtonText()
 
-        this.button.addEventListener("click", () => {
-            this.isLoadingPosts = true
-            this.removeButton()
-            blockRedditRequests(false)
-        })
+        this.button.addEventListener("click", this.loadNextPage)
     }
 
     public static get instance(): RedditPaginationHandler {
@@ -33,23 +36,36 @@ export class RedditPaginationHandler {
         return RedditPaginationHandler.#instance;
     }
 
-    removeButton = (): void => this.getButton()?.remove()
+    sync = (): void => {
+        const nextPage = findNextPage()
 
-    getButton = (): HTMLElement | null => document.getElementById(BUTTON_ID)
-
-    appendButtonAtEndOfFeed = () => {
-        if (this.isLoadingPosts) return
-
-        const loader = document.getElementById('feed-next-page-partial')
-
-        if (loader === null) {
-            this.removeButton()
+        if (nextPage === null || nextPage.key === this.requestedPageKey) {
+            this.button.remove()
             return
         }
 
-        this.removeButton()
-        loader.after(this.button)
+        nextPage.loader.style.display = "none"
+        if (nextPage.loader.nextElementSibling !== this.button) nextPage.loader.after(this.button)
     }
+
+    private loadNextPage = (): void => {
+        const nextPage = findNextPage()
+        if (nextPage === null) return
+
+        this.requestedPageKey = nextPage.key
+        this.button.remove()
+        window.dispatchEvent(new CustomEvent(LOAD_NEXT_PAGE_REDDIT_EVENT, { detail: nextPage.key }))
+        // Reddit requests the next page when its loader becomes visible.
+        nextPage.loader.style.display = ""
+    }
+}
+
+function findNextPage(): NextPage | null {
+    for (const loader of document.querySelectorAll<HTMLElement>(LOADER_SELECTOR)) {
+        const key = getPageKey(loader.getAttribute("src") ?? "")
+        if (key !== null) return { loader, key }
+    }
+    return null
 }
 
 export function makeButtonText(): string {

@@ -1,20 +1,24 @@
-import {SET_SHOULD_CANCEL_REDDIT_EVENT} from "./events";
+import {LOAD_NEXT_PAGE_REDDIT_EVENT} from "./events";
+import {getPageKey} from "./pagination_url";
 
-const HOME_FEED_PREFIX = "www.reddit.com/svc/shreddit/feeds/interest-home-feed?after=";
-const SUBREDDIT_PREFIX = "www.reddit.com/svc/shreddit/community-more-posts"
+// Every page is held until the user asks for it, so nothing can load before the content script is ready.
+const allowedPages = new Set<string>();
+const heldRequests = new Map<string, Array<() => void>>();
 
-let shouldCancel = false;
-const heldRequests: Array<() => void> = [];
-
-function releaseHeldRequests(): void {
-    while (heldRequests.length > 0) {
-        heldRequests.shift()?.();
-    }
+function holdUntilAllowed(pageKey: string, send: () => void): void {
+    heldRequests.set(pageKey, [...(heldRequests.get(pageKey) ?? []), send]);
 }
 
-function hold<T>(send: () => T | Promise<T>): Promise<T> {
+function allowPage(pageKey: string): void {
+    const requests = heldRequests.get(pageKey) ?? [];
+    allowedPages.add(pageKey);
+    heldRequests.delete(pageKey);
+    requests.forEach((send) => send());
+}
+
+function hold<T>(pageKey: string, send: () => T | Promise<T>): Promise<T> {
     return new Promise<T>((resolve, reject) => {
-        heldRequests.push(() => {
+        holdUntilAllowed(pageKey, () => {
             try {
                 Promise.resolve(send()).then(resolve, reject);
             } catch (error) {
@@ -24,33 +28,21 @@ function hold<T>(send: () => T | Promise<T>): Promise<T> {
     });
 }
 
-function isLoadMorePostsUrl(url: string | URL): boolean {
-    try {
-        const parsed = new URL(url, location.href);
-        const fullUrl = `${parsed.hostname}${parsed.pathname}${parsed.search}`
-        // if (fullUrl.includes("svc/shreddit/community-more-posts")) console.log(`fullUrl: ${fullUrl} | startsWith: ${fullUrl.startsWith(HOME_FEED_PREFIX) || fullUrl.startsWith(SUBREDDIT_PREFIX)}`);
-        return fullUrl.startsWith(HOME_FEED_PREFIX) || fullUrl.startsWith(SUBREDDIT_PREFIX);
-    } catch {
-        return false;
-    }
-}
-
 const originalFetch = window.fetch;
 window.fetch = function (this: unknown, input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
-    const url = input instanceof Request ? input.url : input;
-    const isTarget = isLoadMorePostsUrl(url);
+    const pageKey = getPageKey(input instanceof Request ? input.url : input);
 
-    if (!isTarget || !shouldCancel) return originalFetch.call(this, input, init);
-    return hold(() => originalFetch.call(this, input, init));
+    if (pageKey === null || allowedPages.has(pageKey)) return originalFetch.call(this, input, init);
+    return hold(pageKey, () => originalFetch.call(this, input, init));
 };
 
-const xhrState = new WeakMap<XMLHttpRequest, { isTarget: boolean; aborted: boolean }>();
+const xhrState = new WeakMap<XMLHttpRequest, { pageKey: string | null; aborted: boolean }>();
 const originalOpen = XMLHttpRequest.prototype.open;
 const originalSend = XMLHttpRequest.prototype.send;
 const originalAbort = XMLHttpRequest.prototype.abort;
 
 XMLHttpRequest.prototype.open = function (this: XMLHttpRequest, ...args: any[]) {
-    xhrState.set(this, { isTarget: isLoadMorePostsUrl(args[1]), aborted: false });
+    xhrState.set(this, { pageKey: getPageKey(args[1]), aborted: false });
     return (originalOpen as any).apply(this, args);
 } as typeof XMLHttpRequest.prototype.open;
 
@@ -62,19 +54,15 @@ XMLHttpRequest.prototype.abort = function (this: XMLHttpRequest) {
 
 XMLHttpRequest.prototype.send = function (this: XMLHttpRequest, body?: Document | XMLHttpRequestBodyInit | null) {
     const state = xhrState.get(this);
-    if (!state?.isTarget || !shouldCancel) return originalSend.call(this, body);
+    if (!state || state.pageKey === null || allowedPages.has(state.pageKey)) return originalSend.call(this, body);
 
     state.aborted = false;
-    heldRequests.push(() => {
+    holdUntilAllowed(state.pageKey, () => {
         if (!state.aborted) originalSend.call(this, body);
     });
 };
 
-window.addEventListener(SET_SHOULD_CANCEL_REDDIT_EVENT, (event: Event) => {
-    console.log("event received")
-    const value = (event as CustomEvent).detail;
-    if (typeof value !== "boolean") return;
-    console.log(`should cancel: ${shouldCancel}`)
-    shouldCancel = value;
-    if (!shouldCancel) releaseHeldRequests();
+window.addEventListener(LOAD_NEXT_PAGE_REDDIT_EVENT, (event: Event) => {
+    const pageKey = (event as CustomEvent).detail;
+    if (typeof pageKey === "string") allowPage(pageKey);
 });
