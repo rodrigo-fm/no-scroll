@@ -1,4 +1,4 @@
-# Instagram Feed Pagination
+# Remove infinite scroll
 
 Firefox and Chrome (Manifest V3) extension that replaces Instagram's infinite feed loading with a **Load more posts** button.
 

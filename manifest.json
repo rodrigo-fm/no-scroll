@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Instagram Feed Pagination",
+  "name": "Remove infinite scroll",
   "version": "1.0.1",
-  "description": "Replaces instagram's infinite scroll by a \"load more posts\" button",
+  "description": "Replaces social media's infinite scroll by a \"load more posts\" button",
   "browser_specific_settings": {
     "gecko": {
       "id": "remove-infinite-scroll@rodrigo-fm",
