@@ -1,6 +1,6 @@
 {
   "name": "remove-infinite-scroll",
-  "version": "1.0.1",
+  "version": "3.0.0",
   "private": true,
   "type": "module",
   "scripts": {
