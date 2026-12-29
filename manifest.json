@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Remove infinite scroll",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "description": "Replaces social media's infinite scroll by a \"load more posts\" button",
   "browser_specific_settings": {
     "gecko": {
@@ -16,7 +16,8 @@
   },
   "host_permissions": [
     "https://www.instagram.com/*",
-    "https://www.reddit.com/*"
+    "https://www.reddit.com/*",
+    "https://m.youtube.com/*"
   ],
   "content_scripts": [
     {
@@ -54,6 +55,25 @@
       ],
       "js": [
         "build/reddit/content.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://m.youtube.com/*"
+      ],
+      "js": [
+        "build/youtube_mobile/interceptor.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://m.youtube.com/*"
+      ],
+      "js": [
+        "build/youtube_mobile/content.js"
       ],
       "run_at": "document_idle"
     }

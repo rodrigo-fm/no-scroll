@@ -1,14 +1,14 @@
 import {LOAD_NEXT_PAGE_REDDIT_EVENT} from "./events";
 import {getPageKey} from "./pagination_url";
+import {createLoadMorePostsButton} from "../shared/load_more_posts_button";
 
-const BUTTON_ID = "show-more-posts--button"
 const LOADER_SELECTOR = 'faceplate-partial[slot="load-after"]'
 const POST_SELECTOR = "article[data-post-id]"
 // Reddit temporarily swaps offscreen feed items for these and later restores the same elements.
 const PLACEHOLDER_SELECTOR = ".virtualized-placeholder"
 
 const CARD_POSTS_PER_CLICK = 8
-const COMPACT_POSTS_PER_CLICK = 20
+const COMPACT_POSTS_PER_CLICK = 15
 
 interface NextPage {
     loader: HTMLElement
@@ -29,18 +29,9 @@ export class RedditPaginationHandler {
     private readonly feedStates = new WeakMap<Element, FeedState>()
 
     private constructor() {
-        this.button = document.createElement("button")
-        this.button.style.background = "#FF5700"
-        this.button.style.color = "#ffffff"
-        this.button.style.border = "none"
-        this.button.style.borderRadius = "5px"
-        this.button.style.fontWeight = "700"
-        this.button.style.cursor = "pointer"
-        this.button.style.height = "54px"
-        this.button.style.margin = "12px"
-        this.button.id = BUTTON_ID
-        this.button.textContent = makeButtonText()
+        const background = "#FF5700"
 
+        this.button = createLoadMorePostsButton(background)
         this.button.addEventListener("click", this.showMorePosts)
     }
 

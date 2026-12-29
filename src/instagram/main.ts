@@ -1,4 +1,4 @@
-import {PaginationHandler} from "./PaginationHandler";
+import {InstagramPaginationHandler} from "./InstagramPaginationHandler";
 import {SET_SHOULD_CANCEL_EVENT} from "./events";
 import {InstagramPosts} from "./InstagramPosts";
 
@@ -17,8 +17,8 @@ function hasNewPosts(mutations: MutationRecord[]): boolean {
 const feedObserver = new MutationObserver((mutations: MutationRecord[]) => {
     if (hasNewPosts(mutations)) {
         blockRequests(true)
-        PaginationHandler.instance.isLoadingPosts = false
-        PaginationHandler.instance.appendButtonAtEndOfFeed()
+        InstagramPaginationHandler.instance.isLoadingPosts = false
+        InstagramPaginationHandler.instance.appendButtonAtEndOfFeed()
     }
 })
 
