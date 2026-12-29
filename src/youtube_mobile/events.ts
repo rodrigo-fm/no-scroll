@@ -1,1 +1,1 @@
-export const LOAD_NEXT_PAGE_YOUTUBE_MOBILE_EVENT = "no-scroll:youtube-mobile-load-next-page";
+export const SET_PAGINATION_ALLOWED_YOUTUBE_MOBILE_EVENT = "no-scroll:youtube-mobile-set-pagination-allowed";

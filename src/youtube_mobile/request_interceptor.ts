@@ -1,67 +1,68 @@
-import {getPageKey} from "./pagination_url";
-import {LOAD_NEXT_PAGE_YOUTUBE_MOBILE_EVENT} from "./events";
+import {SET_PAGINATION_ALLOWED_YOUTUBE_MOBILE_EVENT} from "./events";
+import {findHomeFeed, findLoader} from "./home_feed";
 
-const allowedPages = new Set<string>();
-const heldRequests = new Map<string, Array<() => void>>();
+const BROWSE_PATH = "/youtubei/v1/browse";
 
-function holdUntilAllowed(pageKey: string, send: () => void): void {
-    heldRequests.set(pageKey, [...(heldRequests.get(pageKey) ?? []), send]);
+interface LoaderElement extends HTMLElement {
+    data?: { continuationEndpoint?: { continuationCommand?: { token?: string } } };
 }
 
-function allowPage(pageKey: string): void {
-    const requests = heldRequests.get(pageKey) ?? [];
-    allowedPages.add(pageKey);
-    heldRequests.delete(pageKey);
-    requests.forEach((send) => send());
+let isPaginationAllowed = false;
+let heldRequests: Array<{ token: string; send: () => void }> = [];
+
+function isBrowseUrl(url: string | URL): boolean {
+    try {
+        return new URL(url, location.href).pathname === BROWSE_PATH;
+    } catch {
+        return false;
+    }
 }
 
-function hold<T>(pageKey: string, send: () => T | Promise<T>): Promise<T> {
-    return new Promise<T>((resolve, reject) => {
-        holdUntilAllowed(pageKey, () => {
-            try {
-                Promise.resolve(send()).then(resolve, reject);
-            } catch (error) {
-                reject(error);
-            }
-        });
+function getNextPageToken(): string | null {
+    const feed = findHomeFeed();
+    const loader: LoaderElement | null = feed && findLoader(feed);
+    return loader?.data?.continuationEndpoint?.continuationCommand?.token ?? null;
+}
+
+async function readContinuationToken(request: Request): Promise<string | null> {
+    try {
+        const body = (await request.blob()).stream();
+        const isCompressed = request.headers.get("content-encoding") === "gzip";
+        const json = isCompressed ? body.pipeThrough(new DecompressionStream("gzip")) : body;
+        return (await new Response(json).json()).continuation ?? null;
+    } catch {
+        return null;
+    }
+}
+
+function hold(token: string, send: () => Promise<Response>): Promise<Response> {
+    return new Promise((resolve, reject) => {
+        heldRequests.push({ token, send: () => send().then(resolve, reject) });
     });
 }
 
 const originalFetch = window.fetch;
 window.fetch = function (this: unknown, input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
-    const pageKey = getPageKey(input instanceof Request ? input.url : input);
+    const url = input instanceof Request ? input.url : input;
+    const nextPageToken = !isPaginationAllowed && isBrowseUrl(url) ? getNextPageToken() : null;
+    if (nextPageToken === null) return originalFetch.call(this, input, init);
 
-    if (pageKey === null || allowedPages.has(pageKey)) return originalFetch.call(this, input, init);
-    return hold(pageKey, () => originalFetch.call(this, input, init));
+    const request = input instanceof Request && init === undefined ? input : new Request(input, init);
+    const send = (): Promise<Response> => originalFetch.call(this, request);
+
+    // Topic chips, returning to the home page and opening other tabs use the same URL and must not be held.
+    return readContinuationToken(request.clone()).then((token) =>
+        token === nextPageToken && !isPaginationAllowed ? hold(token, send) : send()
+    );
 };
 
-const xhrState = new WeakMap<XMLHttpRequest, { pageKey: string | null; aborted: boolean }>();
-const originalOpen = XMLHttpRequest.prototype.open;
-const originalSend = XMLHttpRequest.prototype.send;
-const originalAbort = XMLHttpRequest.prototype.abort;
+window.addEventListener(SET_PAGINATION_ALLOWED_YOUTUBE_MOBILE_EVENT, (event: Event) => {
+    isPaginationAllowed = (event as CustomEvent).detail === true;
+    if (!isPaginationAllowed) return;
 
-XMLHttpRequest.prototype.open = function (this: XMLHttpRequest, ...args: any[]) {
-    xhrState.set(this, { pageKey: getPageKey(args[1]), aborted: false });
-    return (originalOpen as any).apply(this, args);
-} as typeof XMLHttpRequest.prototype.open;
-
-XMLHttpRequest.prototype.abort = function (this: XMLHttpRequest) {
-    const state = xhrState.get(this);
-    if (state) state.aborted = true;
-    return originalAbort.call(this);
-};
-
-XMLHttpRequest.prototype.send = function (this: XMLHttpRequest, body?: Document | XMLHttpRequestBodyInit | null) {
-    const state = xhrState.get(this);
-    if (!state || state.pageKey === null || allowedPages.has(state.pageKey)) return originalSend.call(this, body);
-
-    state.aborted = false;
-    holdUntilAllowed(state.pageKey, () => {
-        if (!state.aborted) originalSend.call(this, body);
-    });
-};
-
-window.addEventListener(LOAD_NEXT_PAGE_YOUTUBE_MOBILE_EVENT, (event: Event) => {
-    const pageKey = (event as CustomEvent).detail;
-    if (typeof pageKey === "string") allowPage(pageKey);
+    // Requests held for a feed that was replaced in the meantime are dropped.
+    const nextPageToken = getNextPageToken();
+    const requests = heldRequests.filter(({ token }) => token === nextPageToken);
+    heldRequests = [];
+    requests.forEach(({ send }) => send());
 });
