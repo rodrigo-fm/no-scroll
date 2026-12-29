@@ -8,7 +8,7 @@ const POST_SELECTOR = "article[data-post-id]"
 const PLACEHOLDER_SELECTOR = ".virtualized-placeholder"
 
 const CARD_POSTS_PER_CLICK = 8
-const COMPACT_POSTS_PER_CLICK = 16
+const COMPACT_POSTS_PER_CLICK = 15
 
 interface NextPage {
     loader: HTMLElement
