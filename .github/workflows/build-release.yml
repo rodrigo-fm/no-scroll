@@ -34,7 +34,12 @@ jobs:
           RELEASE_BRANCH: ${{ github.event.pull_request.head.ref }}
         run: |
           release_tag="${RELEASE_BRANCH#release/}"
-          gh release create "$release_tag" build/build.xpi \
+          xpi_file="build/build-${release_tag}.xpi"
+          cp build/build.xpi "$xpi_file"
+
+          zip_file="build-${release_tag}.zip"
+          python3 -c 'import os, sys, zipfile; z = zipfile.ZipFile(sys.argv[1], "w", zipfile.ZIP_DEFLATED); [z.write(os.path.join(root, file), os.path.relpath(os.path.join(root, file), "build")) for root, _, files in os.walk("build") for file in files]; z.close()' "$zip_file"
+          gh release create "$release_tag" "$xpi_file" "$zip_file" \
             --title "$release_tag" \
             --generate-notes \
             --target "$GITHUB_SHA"
