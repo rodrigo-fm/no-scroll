@@ -1,14 +1,14 @@
 import {SET_PAGINATION_ALLOWED_YOUTUBE_MOBILE_EVENT} from "./events";
-import {findHomeFeed, findLoader} from "./home_feed";
+import {findLoader, findPaginatedFeed} from "./feed";
 import {createLoadMorePostsButton} from "../shared/load_more_posts_button";
 
-// YouTube sends about 5 posts per page, so a click can load more than one page.
 const POSTS_PER_CLICK = 9
 
 export class YoutubeMobilePaginationHandler {
     static #instance: YoutubeMobilePaginationHandler;
 
     private readonly button: HTMLButtonElement
+    private feedPath = ""
     private postsCount = 0
     private postsLimit = 0
     private isPaginationAllowed = false
@@ -26,7 +26,7 @@ export class YoutubeMobilePaginationHandler {
     }
 
     sync = (): void => {
-        const feed = findHomeFeed()
+        const feed = findPaginatedFeed()
         const loader = feed && findLoader(feed)
         if (!feed || !loader) {
             this.updatePostsCount(0)
@@ -50,8 +50,9 @@ export class YoutubeMobilePaginationHandler {
     }
 
     private updatePostsCount(count: number): void {
-        // Pagination only adds posts, so fewer posts means that the feed was replaced.
-        if (count < this.postsCount) this.postsLimit = 0
+        // Pagination only adds posts to the current page, so another path or fewer posts means that the feed was replaced.
+        if (location.pathname !== this.feedPath || count < this.postsCount) this.postsLimit = 0
+        this.feedPath = location.pathname
         this.postsCount = count
     }
 

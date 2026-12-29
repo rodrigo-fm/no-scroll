@@ -1,5 +1,5 @@
 import {SET_PAGINATION_ALLOWED_YOUTUBE_MOBILE_EVENT} from "./events";
-import {findHomeFeed, findLoader} from "./home_feed";
+import {findLoader, findPaginatedFeed} from "./feed";
 
 const BROWSE_PATH = "/youtubei/v1/browse";
 
@@ -19,7 +19,7 @@ function isBrowseUrl(url: string | URL): boolean {
 }
 
 function getNextPageToken(): string | null {
-    const feed = findHomeFeed();
+    const feed = findPaginatedFeed();
     const loader: LoaderElement | null = feed && findLoader(feed);
     return loader?.data?.continuationEndpoint?.continuationCommand?.token ?? null;
 }
@@ -50,7 +50,7 @@ window.fetch = function (this: unknown, input: RequestInfo | URL, init?: Request
     const request = input instanceof Request && init === undefined ? input : new Request(input, init);
     const send = (): Promise<Response> => originalFetch.call(this, request);
 
-    // Topic chips, returning to the home page and opening other tabs use the same URL and must not be held.
+    // Topic chips and switching between tabs use the same URL and must not be held.
     return readContinuationToken(request.clone()).then((token) =>
         token === nextPageToken && !isPaginationAllowed ? hold(token, send) : send()
     );
