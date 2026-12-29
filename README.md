@@ -1,6 +1,6 @@
 # Remove infinite scroll
 
-Firefox and Chrome extension that replaces Instagram's infinite feed loading with a **Load more posts** button.
+Firefox and Chrome extension that replaces the infinite scroll on popular social media websites with a **Load more posts** button.
 
 ### Download links
 
